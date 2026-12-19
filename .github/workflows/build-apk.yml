@@ -31,17 +31,20 @@ jobs:
       - name: Download Turkish offline Vosk model
         run: |
           mkdir -p app/src/main/assets/model-tr
-          curl -L --fail --retry 3 "https://alphacephei.com" -o /tmp/tr.zi  
+          U1="https://alphacephei.com"
+          U2="vosk-model-small-tr-0.3.zip"
+          curl -L --fail --retry 3 "$U1/vosk/models/$U2" -o /tmp/tr.zip
           unzip -q /tmp/tr.zip -d /tmp/vosk
           cp -r /tmp/vosk/vosk-model-small-tr-0.3/* app/src/main/assets/model-tr/
           rm -rf /tmp/tr.zip /tmp/vosk
-
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Tesbihatlarim-Kalbin-Canlanisi-APK
+        
+        name: Tesbihatlarim-Kalbin-Canlanisi-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
