@@ -1,4 +1,4 @@
-package com.tesbihat.kalbinicanlanisi
+package com.tesbihat.kalbincanlanisi
 
 import android.Manifest
 import android.animation.ValueAnimator
@@ -97,6 +97,7 @@ class MainActivity : Activity(), RecognitionListener {
                 zikirList.add(arr.getString(i))
             }
         }
+
         if (zikirList.isEmpty()) {
             zikirList.addAll(
                 listOf(
@@ -104,12 +105,13 @@ class MainActivity : Activity(), RecognitionListener {
                     "ALLAHU KEBİR",
                     "LA İLAHE İLLALLAH",
                     "ELHAMDÜLİLLAH",
-                    "SUBHANALLAH",
+                    "SÜBHANALLAH",
                     "ESTAĞFİRULLAH"
                 )
             )
             saveZikirList()
         }
+
         selectedZikir = prefs.getString("selected_zikir", zikirList.first()) ?: zikirList.first()
     }
 
@@ -125,8 +127,8 @@ class MainActivity : Activity(), RecognitionListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(36, topInset, 36, 48)
-            setBackgroundColor(Color.rgb(18, 22, 28))
+            setPadding(40, topInset, 40, 48)
+            setBackgroundColor(Color.rgb(16, 22, 28))
         }
 
         fun makeText(value: String, size: Float, color: Int = Color.WHITE, bold: Boolean = false): TextView {
@@ -136,32 +138,35 @@ class MainActivity : Activity(), RecognitionListener {
                 gravity = Gravity.CENTER
                 setTextColor(color)
                 if (bold) setTypeface(null, Typeface.BOLD)
-                setPadding(8, 8, 8, 8)
+                setPadding(0, 8, 0, 8)
             }
         }
 
-        root.addView(makeText("TESBİHATLARIM", 14f, Color.rgb(160, 185, 200), true))
-        root.addView(makeText("KALBİN CANLANIŞI", 25f, Color.WHITE, true))
-        root.addView(makeText("Zikirle huzur bul, kalbini dirilt.", 14f, Color.rgb(180, 190, 200)))
+        root.addView(makeText("TESBİHATLARIM", 14f, Color.rgb(140, 185, 200), true))
+        root.addView(makeText("KALBİN CANLANIŞI", 23f, Color.WHITE, true))
+        root.addView(makeText("Zikirle huzur bul, kalbini dirilt.", 14f, Color.rgb(180, 195, 205)))
 
         heartView = LivingHeartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(520, 480).apply {
                 topMargin = 16
                 bottomMargin = 8
             }
+            setOnClickListener {
+                incrementZikir()
+            }
         }
         root.addView(heartView)
 
-        statusView = makeText("Kalbin zikirle canlanmayı bekliyor.", 15f, Color.rgb(235, 210, 215))
+        statusView = makeText("Kalbin zikirle canlanmayı bekliyor.", 15f, Color.rgb(225, 210, 215))
         root.addView(statusView)
 
-        micStatusView = makeText("Mikrofon: Hazırlanıyor...", 13f, Color.rgb(130, 210, 170))
+        micStatusView = makeText("Mikrofon hazırlanıyor...", 13f, Color.rgb(180, 210, 170))
         root.addView(micStatusView)
 
         countView = makeText("0", 48f, Color.WHITE, true)
         root.addView(countView)
 
-        targetView = makeText("Hedef: 0 / 1000 (%0)", 14f, Color.rgb(175, 190, 205))
+        targetView = makeText("Hedef: 1000", 14f, Color.rgb(165, 195, 210))
         root.addView(targetView)
 
         voiceToggleBtn = Button(this).apply {
@@ -170,14 +175,13 @@ class MainActivity : Activity(), RecognitionListener {
             setOnClickListener {
                 voiceEnabled = !voiceEnabled
                 prefs.edit().putBoolean("voice_enabled", voiceEnabled).apply()
+                updateVoiceToggleButton()
                 if (voiceEnabled) {
                     checkMicPermissionAndInit()
                 } else {
                     stopListening()
-                    micStatusView.text = "Sesli tanıma kapalı (Dokunarak sayabilirsiniz)"
-                    micStatusView.setTextColor(Color.rgb(200, 160, 130))
+                    micStatusView.text = "Sesli zikir tanıma kapalı."
                 }
-                updateVoiceToggleButton()
             }
         }
         updateVoiceToggleButton()
@@ -200,7 +204,7 @@ class MainActivity : Activity(), RecognitionListener {
         val addZikirBtn = Button(this).apply {
             text = "+ YENİ ZİKİR EKLE"
             textSize = 14f
-            setBackgroundColor(Color.rgb(38, 68, 60))
+            setBackgroundColor(Color.rgb(38, 60, 80))
             setTextColor(Color.WHITE)
             setOnClickListener { showAddZikirDialog() }
         }
@@ -245,7 +249,7 @@ class MainActivity : Activity(), RecognitionListener {
         ).apply { topMargin = 12 })
 
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(Color.rgb(18, 22, 28))
+            setBackgroundColor(Color.rgb(16, 22, 28))
             addView(root)
         })
     }
@@ -275,3 +279,274 @@ class MainActivity : Activity(), RecognitionListener {
 
             val isSelected = zikir.equals(selectedZikir, ignoreCase = true)
             val btn = Button(this).apply {
+                text = if (isSelected) "● $zikir" else zikir
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                setBackgroundColor(
+                    if (isSelected) Color.rgb(140, 35, 50) else Color.rgb(28, 38, 48)
+                )
+                setOnClickListener {
+                    selectedZikir = zikir
+                    prefs.edit().putString("selected_zikir", selectedZikir).apply()
+                    rebuildZikirButtons()
+                    incrementZikir()
+                }
+            }
+
+            row.addView(btn, LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply { topMargin = 8; rightMargin = 8 })
+
+            if (zikirList.size > 1) {
+                val delBtn = Button(this).apply {
+                    text = "✕"
+                    textSize = 13f
+                    setTextColor(Color.rgb(230, 150, 150))
+                    setBackgroundColor(Color.rgb(45, 30, 35))
+                    setOnClickListener {
+                        zikirList.remove(zikir)
+                        saveZikirList()
+                        if (selectedZikir.equals(zikir, ignoreCase = true)) {
+                            selectedZikir = zikirList.first()
+                            prefs.edit().putString("selected_zikir", selectedZikir).apply()
+                        }
+                        rebuildZikirButtons()
+                        refresh()
+                    }
+                }
+                row.addView(delBtn, LinearLayout.LayoutParams(
+                    110,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = 8 })
+            }
+
+            zikirContainer.addView(row)
+        }
+    }
+
+    private fun incrementZikir() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastCountedTime < 350L) return
+        lastCountedTime = now
+
+        total++
+        prefs.edit().putInt("total", total).apply()
+        heartView.beat()
+        playFeedback()
+        refresh()
+    }
+
+    private fun playFeedback() {
+        if (vibrationEnabled) {
+            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator?.vibrate(VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(45)
+            }
+        }
+        if (soundFeedbackEnabled) {
+            try {
+                if (!customAudioUri.isNullOrEmpty()) {
+                    mediaPlayer?.release()
+                    mediaPlayer = MediaPlayer.create(this, Uri.parse(customAudioUri))
+                    mediaPlayer?.start()
+                } else {
+                    toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 70)
+                }
+            } catch (_: Exception) {
+                toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 70)
+            }
+        }
+    }
+
+    private fun refresh() {
+        countView.text = total.toString()
+        val progress = (total.toFloat() / target.toFloat()).coerceIn(0f, 1f)
+        heartView.setVitality(progress)
+
+        val pct = (progress * 100).toInt()
+        targetView.text = "Aktif Zikir: $selectedZikir  •  Hedef: $target (%$pct)"
+
+        statusView.text = when {
+            total == 0 -> "Kalbin zikirle canlanmayı bekliyor."
+            progress < 0.25f -> "Kalbin ilk nurla kıpırdamaya başladı..."
+            progress < 0.50f -> "Zikir ritmiyle kalbin güçleniyor."
+            progress < 0.75f -> "Kalbin nurla doluyor, devam et."
+            progress < 1.0f -> "Hedefe çok yaklaştın, kalbin parlıyor!"
+            else -> "Elhamdülillah! Hedef tamamlandı, kalbin dipdiri."
+        }
+    }
+
+    private fun showAddZikirDialog() {
+        val input = EditText(this).apply {
+            hint = "Örn: LA HAVLE VE LA KUVVETE"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Yeni Zikir Ekle")
+            .setView(input)
+            .setNegativeButton("İptal", null)
+            .setPositiveButton("Ekle") { _, _ ->
+                val text = input.text.toString().trim().uppercase(Locale("tr", "TR"))
+                if (text.isNotEmpty() && zikirList.none { it.equals(text, ignoreCase = true) }) {
+                    zikirList.add(text)
+                    selectedZikir = text
+                    saveZikirList()
+                    prefs.edit().putString("selected_zikir", selectedZikir).apply()
+                    rebuildZikirButtons()
+                    refresh()
+                }
+            }
+            .show()
+    }
+
+    private fun showSettings() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 12)
+        }
+
+        val targetInput = EditText(this).apply {
+            hint = "Hedef Zikir Sayısı"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(target.toString())
+        }
+        layout.addView(TextView(this).apply { text = "Hedef Zikir Sayısı:" })
+        layout.addView(targetInput)
+
+        val soundCheck = CheckBox(this).apply {
+            text = "Sesli Geri Bildirim"
+            isChecked = soundFeedbackEnabled
+        }
+        layout.addView(soundCheck)
+
+        val vibCheck = CheckBox(this).apply {
+            text = "Titreşim Geri Bildirimi"
+            isChecked = vibrationEnabled
+        }
+        layout.addView(vibCheck)
+
+        AlertDialog.Builder(this)
+            .setTitle("Ayarlar")
+            .setView(layout)
+            .setNegativeButton("İptal", null)
+            .setPositiveButton("Kaydet") { _, _ ->
+                target = targetInput.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 1000
+                soundFeedbackEnabled = soundCheck.isChecked
+                vibrationEnabled = vibCheck.isChecked
+                prefs.edit()
+                    .putInt("target", target)
+                    .putBoolean("sound_feedback", soundFeedbackEnabled)
+                    .putBoolean("vibration", vibrationEnabled)
+                    .apply()
+                refresh()
+            }
+            .show()
+    }
+
+    private fun checkMicPermissionAndInit() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
+            return
+        }
+        initVoskModel()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_RECORD_AUDIO && grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            initVoskModel()
+        } else {
+            micStatusView.text = "Mikrofon izni verilmedi. Kalbe dokunarak zikredebilirsiniz."
+        }
+    }
+
+    private fun initVoskModel() {
+        if (model != null) {
+            startListening()
+            return
+        }
+        micStatusView.text = "Türkçe ses modeli yükleniyor..."
+        StorageService.unpack(
+            this,
+            "model-tr",
+            "model",
+            { loadedModel ->
+                model = loadedModel
+                startListening()
+            },
+            { exception ->
+                micStatusView.text = "Ses modeli yüklenemedi: ${exception.message}"
+            }
+        )
+    }
+
+    private fun startListening() {
+        val currentModel = model ?: return
+        try {
+            stopListening()
+            val rec = Recognizer(currentModel, 16000.0f)
+            speechService = SpeechService(rec, 16000.0f)
+            speechService?.startListening(this)
+            micStatusView.text = "Dinleniyor: '$selectedZikir' söyleyebilirsiniz..."
+        } catch (e: IOException) {
+            micStatusView.text = "Mikrofon başlatılamadı: ${e.message}"
+        }
+    }
+
+    private fun stopListening() {
+        speechService?.stop()
+        speechService?.shutdown()
+        speechService = null
+    }
+
+    private fun normalizeText(raw: String): String {
+        return raw.lowercase(Locale("tr", "TR"))
+            .replace("â", "a")
+            .replace("î", "i")
+            .replace("û", "u")
+            .replace(Regex("[^a-zçğıöşü0-9\s]"), " ")
+            .replace(Regex("\s+"), " ")
+            .trim()
+    }
+
+    private fun processSpokenText(text: String, isFinal: Boolean) {
+        val spoken = normalizeText(text)
+        if (spoken.isEmpty()) return
+
+        for (zikir in zikirList) {
+            val targetNorm = normalizeText(zikir)
+            if (targetNorm.isEmpty()) continue
+
+            val occurrences = spoken.windowed(targetNorm.length, 1).count { it == targetNorm }
+            if (occurrences > 0) {
+                if (!selectedZikir.equals(zikir, ignoreCase = true)) {
+                    selectedZikir = zikir
+                    prefs.edit().putString("selected_zikir", selectedZikir).apply()
+                    rebuildZikirButtons()
+                }
+                if (isFinal) {
+                    val remaining = (occurrences - lastPartialMatchCount).coerceAtLeast(0)
+                    repeat(remaining) { incrementZikir() }
+                    lastPartialMatchCount = 0
+                    lastRecognizedZikir = ""
+                } else {
+                    if (lastRecognizedZikir != targetNorm) {
+                        lastPartialMatchCount = 0
+                        lastRecognizedZikir = targetNorm
+                    }
+                    if (occurrences > lastPartialMatchCount) {
+                        val diff = occurrences - lastPartialMatchCount
+                     
