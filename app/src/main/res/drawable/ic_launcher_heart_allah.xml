@@ -1,1 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://android.com"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Beyaz Arka Plan -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Altın Dış Çerçeve -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="2.5"
+        android:pathData="M16,4h76c6.6,0 12,5.4 12,12v76c0,6.6 -5.4,12 -12,12h-76c-6.6,0 -12,-5.4 -12,-12v-76c0,-6.6 5.4,-12 12,-12z" />
+
+    <!-- Büyük Kırmızı Kalp -->
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M54,92 C54,92 14,66 14,38 C14,23 26,13 39,13 C47,13 52,18 54,23 C56,18 61,13 69,13 C82,13 94,23 94,38 C94,66 54,92 54,92 Z" />
+
+    <!-- Kalp İçi Parlaklık -->
+    <path
+        android:fillColor="#E52B45"
+        android:pathData="M54,88 C54,88 18,64 18,38 C18,26 28,17 39,17 C46,17 51,21 54,26 C57,21 62,17 69,17 C80,17 90,26 90,38 C90,64 54,88 54,88 Z" />
+
+    <!-- Altın Allah Lafzı -->
+    <path
+        android:fillColor="#F5D061"
+        android:pathData="M67,30 v33 h-4 v-33 z M56,37 v21 c0,4 -3,6 -6,6 h-3 c-3,0 -5,-2 -5,-5 v-9 h4 v9 c0,1 1,2 2,2 h2 c1,0 2,-1 2,-2 v-22 z M40,42 v14 c0,4 -3,7 -7,7 h-2 c-3,0 -5,-2 -5,-5 c0,-3 2,-5 5,-5 h5 v-11 z M36,56 h-4 c-1,0 -2,1 -2,2 c0,1 1,2 2,2 h2 c1,0 2,-1 2,-2 z M48,31 c2,0 3,1 3,3 c0,-2 1,-3 3,-3 v3 c-1,0 -2,1 -2,2 h-2 c0,-1 -1,-2 -2,-2 z" />
+</vector>
 
