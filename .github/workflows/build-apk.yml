@@ -37,14 +37,13 @@ jobs:
           unzip -q /tmp/tr.zip -d /tmp/vosk
           cp -r /tmp/vosk/vosk-model-small-tr-0.3/* app/src/main/assets/model-tr/
           rm -rf /tmp/tr.zip /tmp/vosk
+
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-        
-        name: Tesbihatlarim-Kalbin-Canlanisi-APK
+          name: Tesbihatlarim-Kalbin-Canlanisi-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
