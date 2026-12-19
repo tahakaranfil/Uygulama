@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.widget.*
 import android.graphics.Color
 import android.view.Gravity
-import androidx.appcompat.app.AppCompatActivity
+import android.app.Activity
 import org.vosk.Model
 import org.vosk.Recognizer
 import org.vosk.android.SpeechService
@@ -18,7 +18,7 @@ import org.vosk.android.RecognitionListener
 import org.json.JSONObject
 import java.util.Locale
 
-class MainActivity : AppCompatActivity(), RecognitionListener {
+class MainActivity : Activity(), RecognitionListener {
     private var model: Model? = null
     private var speech: SpeechService? = null
     private var total = 0
