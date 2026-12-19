@@ -31,7 +31,8 @@ jobs:
       - name: Download Turkish offline Vosk model
         run: |
           mkdir -p app/src/main/assets/model-tr
-          "https://alphacephei.com"
+                    curl -L --fail --retry 3 "https://alphacephei.com" -o /tmp/tr.zip
+          
           unzip -q /tmp/tr.zip -d /tmp/vosk
           cp -r /tmp/vosk/vosk-model-small-tr-0.3/* app/src/main/assets/model-tr/
           rm -rf /tmp/tr.zip /tmp/vosk
